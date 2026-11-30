@@ -351,8 +351,8 @@ const st=r=>r.r?"★ "+r.r:"New";
 function opts(){$("opts").innerHTML=R.filter(r=>S.m=="all"||r.m.includes(S.m)).map(r=>`<div class="o ${off.has(r.n)?"off":""}" data-n="${r.n}" style="--c:${r.col}"><div class="ic">${r.e}</div><div><b>${r.n}</b><small>${r.m} · ${r.cu}</small></div><div class="p">₹${r.c}<br><small>${st(r)}</small></div></div>`).join("")}
 $("opts").onclick=e=>{const o=e.target.closest(".o");if(!o)return;const n=o.dataset.n;off.has(n)?off.delete(n):off.add(n);opts();draw();resetKo()};
 function win(r){opts();const el=[...document.querySelectorAll(".o")].find(o=>o.dataset.n==r.n);if(el){el.classList.add("win");el.scrollIntoView({block:"nearest",behavior:"smooth"})}
- $("res").innerHTML=`<small>WE’RE EATING AT · ${r.m.toUpperCase()}</small><h2>${r.e} ${r.n}</h2><div>${r.cu}. ${r.d}</div><div class="facts"><b>≈ ₹${Math.round(r.c/2)} per person</b><b>${st(r)}</b><b>🍹 drink fund ≈ ₹${3000-r.c} for two</b></div><small>Share of a ₹3000 two-person budget</small><div class="mt"><i id="mt"></i></div><small>${Math.round(r.c/3000*100)}% before drinks and taxes</small>`;
- requestAnimationFrame(()=>$("mt").style.width=Math.min(100,r.c/3000*100)+"%");boom()}
+ $("res").innerHTML=`<small>WE’RE EATING AT · ${r.m.toUpperCase()}</small><h2>${r.e} ${r.n}</h2><div>${r.cu}. ${r.d}</div><div class="facts"><b>≈ ₹${Math.round(r.c/2)} per person</b><b>${st(r)}</b><b>🍹 Drinks ≈ ₹${Math.max(0,1500-Math.round(r.c/2))} per person</b></div>`;
+ boom()}
 const cv=$("wc"),x=cv.getContext("2d");
 function draw(){const L=pool(),n=L.length||1,S2=cv.width,c=S2/2;x.clearRect(0,0,S2,S2);x.save();x.translate(c,c);x.rotate(cur);
  for(let i=0;i<n;i++){const a=i*2*Math.PI/n;x.beginPath();x.moveTo(0,0);x.arc(0,0,c-12,a,a+2*Math.PI/n);x.fillStyle=L[i]?L[i].col:"#999";x.fill();x.strokeStyle="#fff";x.lineWidth=4;x.stroke();
@@ -367,7 +367,7 @@ function resetKo(){$("kobox").innerHTML="";$("kostart").style.display="block"}
 function koShow(){if(qi>=q.length){q=w;w=[];qi=0}
  if(q.length==1)return win(q[0]);
  if(qi+1>=q.length){w.push(q[qi]);qi++;return koShow()}
- const a=q[qi],b=q[qi+1],card=r=>`<button class="fc" data-n="${r.n}"><span>${r.e}</span><b>${r.n}</b><small>${r.cu}<br>₹${r.c} for two · ${st(r)}</small></button>`;
+ const a=q[qi],b=q[qi+1],card=r=>`<button class="fc" data-n="${r.n}"><span>${r.e}</span><b>${r.n}</b><small>${r.cu}<br>₹${Math.round(r.c/2)} per person · ${st(r)}</small></button>`;
  $("kobox").innerHTML=`<div class="rd">♜ ${rn(q.length)} · match ${qi/2+1} of ${Math.ceil(q.length/2)}</div><div class="vs">${card(a)}<div class="vsx">vs</div>${card(b)}</div>`;
  document.querySelectorAll(".fc").forEach(f=>f.onclick=()=>{w.push(f.dataset.n==a.n?a:b);qi+=2;koShow()})}
 $("kostart").onclick=()=>{const L=sh(pool()).slice(0,16);if(L.length<2)return L.length&&win(L[0]);q=L;w=[];qi=0;$("kostart").style.display="none";koShow()};
