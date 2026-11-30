@@ -71,6 +71,27 @@ canvas#wc{width:100%;height:100%;display:block;filter:drop-shadow(0 12px 18px rg
 small{color:var(--mute)}
 canvas#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
 footer{padding-bottom:40px;color:var(--ink);font-size:14px}
+
+ /* Hint pinned to the top of the restaurant list */
+.hw{position:sticky;top:-6px;z-index:3;height:auto;margin:0;padding:6px 0 8px}
+.hw .selection-hint{
+  display:flex;align-items:center;gap:10px;
+  margin:0;padding:10px 14px 10px 12px;
+  font-size:13px;line-height:1.35;color:var(--ink);
+  background:#e6f5fb;
+  border:1px solid var(--sky);
+  border-left:5px solid var(--accent);
+  border-radius:14px;
+  box-shadow:0 8px 18px rgba(0,62,106,.14);
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+.hw .hi{
+  flex:none;width:30px;height:30px;border-radius:50%;
+  display:grid;place-items:center;font-size:15px;
+  background:var(--ad);box-shadow:0 4px 10px rgba(255,112,98,.4);
+}
+.hw .selection-hint b{color:var(--ad);font-weight:700}
+@media(max-width:900px){.hw{position:static;padding:0 0 2px;grid-column:1/-1}}
 </style>
 
  <style>
@@ -300,6 +321,49 @@ img,canvas,svg{max-width:100%}
   body{background:#fff}
   .opts{max-height:none;position:static;overflow:visible}
 }
+
+/* ---------- Hint: mobile responsive ---------- */
+
+/* Tablets and below: hint becomes a full-width row above the card grid */
+@media (max-width:900px){
+  .hw{position:static;padding:0 0 4px;grid-column:1/-1}
+  .hw .selection-hint{box-shadow:0 4px 12px rgba(0,62,106,.12)}
+}
+
+/* Phones */
+@media (max-width:600px){
+  .hw .selection-hint{
+    gap:9px;padding:9px 12px 9px 10px;
+    font-size:12.5px;line-height:1.35;
+    border-radius:12px;border-left-width:4px;
+  }
+  .hw .hi{width:26px;height:26px;font-size:13px}
+}
+
+/* Small phones */
+@media (max-width:380px){
+  .hw .selection-hint{font-size:12px;padding:8px 10px 8px 8px;gap:8px}
+  .hw .hi{width:24px;height:24px;font-size:12px}
+}
+
+/* Very small screens */
+@media (max-width:340px){
+  .hw .selection-hint{font-size:11.5px}
+  .hw .hi{display:none}
+}
+
+/* Phone landscape: keep the hint compact in the narrow list column */
+@media (orientation:landscape) and (max-height:520px){
+  .hw{position:static;padding:0 0 4px}
+  .hw .selection-hint{font-size:11.5px;padding:6px 10px 6px 8px}
+  .hw .hi{width:22px;height:22px;font-size:11px}
+}
+
+/* Touch devices: the hint is informational, so don't let it steal taps */
+@media (hover:none) and (pointer:coarse){
+  .hw .selection-hint{pointer-events:none}
+}
+  
 </style>
 
 <style>
@@ -398,7 +462,7 @@ const S={m:"all"},off=new Set();let cur=0,busy=false;
 const $=i=>document.getElementById(i),pool=()=>R.filter(r=>(S.m=="all"||r.m.includes(S.m))&&!off.has(r.n)),sh=a=>[...a].sort(()=>Math.random()-.5);
 const lum=h=>{const v=[1,3,5].map(i=>parseInt(h.substr(i,2),16));return(.299*v[0]+.587*v[1]+.114*v[2])/255};
 const st=r=>r.r?"★ "+r.r:"New";
-function opts(){$("opts").innerHTML=`<div class="hw"><p class="selection-hint">Tap a restaurant in the list to remove it from the selection. Tap it again to bring it back.</p></div>`+
+function opts(){$("opts").innerHTML=`<div class="hw"><p class="selection-hint"><span class="hi">👆</span><span>Tap a restaurant to <b>remove</b> it from the selection. Tap it again to <b>bring it back</b>.</span></p></div>`+
  R.filter(r=>S.m=="all"||r.m.includes(S.m)).map(r=>
   `<div class="o${off.has(r.n)?" off":""}" data-n="${r.n}" style="--c:${r.col}">
     <div class="ic">${r.e}</div>
