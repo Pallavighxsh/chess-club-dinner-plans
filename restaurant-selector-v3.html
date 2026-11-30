@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Restaurant Selector</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;700&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&display=swap">
+<style>
+:root{--bg:#f7f4ec;--card:#fff;--ink:#003E6A;--mute:#3d566e;--line:#e2ddcb;--accent:#ff7062;--blue:#00ACCD;--sky:#7AD0EA;--peach:#fec9c1;--sand:#E2DDCB;--ad:#d9402f;--plum:#444154;--sh:0 14px 36px rgba(0,62,106,.12);--r:16px;--serif:"Fraunces",Georgia,serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:#a9e0f5;color:var(--ink);font:400 16px/1.5 "DM Sans","Helvetica Neue",Arial,sans-serif}
+.w{max-width:1280px;margin:0 auto;padding:0 clamp(16px,3vw,36px)}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(circle at 100% 100%,rgba(255,112,98,.3),transparent 55%),linear-gradient(135deg,#b4e6f8 0%,#7fc6ee 100%)}.hero{margin-bottom:26px}
+.bg i{position:absolute;left:calc(var(--s)/-2);top:50%;margin-top:calc(var(--s)/-2);width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:var(--o);animation:sc 3s cubic-bezier(.6,0,.4,1) infinite alternate;animation-delay:var(--d)}
+@keyframes sc{from{transform:scale(1)}to{transform:scale(1.1)}}
+.pan{background:rgba(255,255,255,.8);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:24px;padding:clamp(18px,3vw,34px);box-shadow:var(--sh)}
+header{display:flex;align-items:center;height:44px}
+.logo{font:600 19px var(--serif);letter-spacing:.01em}.logo b{color:var(--ad)}
+.pill{border:1.5px solid var(--ink);background:rgba(255,255,255,.6);color:var(--ink);border-radius:99px;padding:7px 16px;font:400 14px inherit;cursor:pointer;transition:.25s}
+.pill:hover{background:var(--ink);color:var(--bg)}.pill.on{background:var(--ink);color:var(--bg)}
+
+h1{font:600 clamp(40px,7.4vw,98px)/1 var(--serif);letter-spacing:-.025em;margin:.35em 0 .18em}
+h1 span{color:var(--ad);font-style:italic;font-weight:500}
+h1 em{font-style:normal;display:inline-block;animation:wob 3s ease-in-out infinite}
+@keyframes wob{50%{transform:rotate(-10deg) scale(1.1)}}
+.sub{display:inline-flex;align-items:center;gap:10px;background:var(--ad);color:#fff;border-radius:99px;padding:8px 20px;font:400 clamp(14px,2vw,19px) inherit;letter-spacing:.14em;text-transform:uppercase;box-shadow:0 8px 20px rgba(255,112,98,.4)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:20px}
+.lbl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);font-weight:700}
+.bar .pill.on{background:#006CA3;border-color:#006CA3;color:#fff}
+.lay{display:grid;grid-template-columns:minmax(300px,400px) 1fr;gap:clamp(16px,3vw,40px);align-items:start;margin-bottom:50px}
+@media(max-width:900px){.lay{grid-template-columns:1fr}}
+.opts{display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 40px);overflow-y:auto;padding:6px 6px 10px 2px;position:sticky;top:12px}
+@media(max-width:900px){.opts{position:static;max-height:420px}}
+.o{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);box-shadow:inset 5px 0 0 var(--c);border-radius:14px;padding:10px 14px 10px 18px;cursor:pointer;transition:.28s}
+.o:hover{transform:translateY(-3px) translateX(2px);box-shadow:inset 5px 0 0 var(--c),var(--sh)}
+.o.off{opacity:.38;filter:grayscale(1)}
+.o.win{border-color:var(--accent);box-shadow:inset 5px 0 0 var(--accent),0 0 0 4px rgba(255,112,98,.25);animation:pop .6s}
+@keyframes pop{50%{transform:scale(1.04)}}
+.ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:24px;flex:none;background:var(--c)}
+.o b{display:block;font:600 17px var(--serif)}.o small{color:var(--mute);font-size:12.5px}
+.o .p{margin-left:auto;text-align:right;font-weight:700;font-size:14px;white-space:nowrap;color:#006CA3}.o .p small{font-weight:400}
+.arena{position:relative;background:var(--card);border-radius:22px;padding:clamp(16px,2.6vw,30px);box-shadow:var(--sh);overflow:hidden;border:1px solid var(--line)}
+.arena::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,var(--sky),var(--blue),var(--accent))}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 18px}
+.tabs .pill.on{background:linear-gradient(135deg,#0088b0,#006CA3);border-color:transparent;color:#fff;box-shadow:0 6px 14px rgba(0,108,163,.35)}
+.g{display:none;min-height:340px}.g.on{display:block;animation:fi .4s}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}}
+.hint{color:var(--mute);font-size:14px;margin:0 0 12px}
+.wb{position:relative;width:100%;max-width:440px;aspect-ratio:1;margin:auto}
+canvas#wc{width:100%;height:100%;display:block;filter:drop-shadow(0 12px 18px rgba(0,62,106,.2))}
+.ptr{position:absolute;top:-6px;left:50%;transform:translateX(-50%);border:13px solid transparent;border-top:28px solid var(--accent);z-index:2}
+.hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:84px;height:84px;border-radius:50%;border:4px solid #fff;background:var(--ad);color:#fff;font:700 14px inherit;letter-spacing:.1em;cursor:pointer;z-index:2;box-shadow:0 8px 20px rgba(255,112,98,.5);transition:.2s}
+.hub:hover{transform:translate(-50%,-50%) scale(1.08)}
+.hub:disabled,.big:disabled{opacity:.55}
+.big{display:block;margin:16px auto 0;background:var(--ad);color:#fff;border:0;border-radius:99px;padding:13px 32px;font:700 15px inherit;letter-spacing:.06em;cursor:pointer;box-shadow:0 8px 20px rgba(255,112,98,.4);transition:.2s}
+.big:hover{transform:translateY(-2px)}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch}
+.fc{background:var(--bg);border:2px solid var(--line);border-radius:var(--r);padding:22px 12px;text-align:center;cursor:pointer;font:inherit;color:var(--ink);transition:.28s}
+.fc:hover{border-color:var(--accent);transform:translateY(-6px) rotate(-1deg);box-shadow:var(--sh)}.fc b{display:block;font:600 21px var(--serif);margin:6px 0}.fc span{font-size:40px}
+.vsx{align-self:center;font:italic 600 20px var(--serif);color:var(--accent)}
+.rd{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:10px;text-align:center}
+.slots{display:flex;gap:10px}.reel{flex:1;background:var(--bg);border:2px solid var(--line);border-radius:var(--r);padding:30px 6px;text-align:center;font:600 15px var(--serif);min-height:120px;display:grid;place-items:center}
+.reel.mid{border-color:var(--accent);box-shadow:0 0 0 4px rgba(255,112,98,.18)}.reel span{font-size:34px;display:block}
+.pawns{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.pw{background:linear-gradient(160deg,var(--bg),var(--sand));border:2px solid var(--line);border-radius:var(--r);aspect-ratio:3/4;display:grid;place-items:center;font-size:clamp(34px,6vw,60px);cursor:pointer;text-align:center;font-family:inherit;color:var(--plum);padding:4px;transition:.3s}
+.pw:hover{transform:translateY(-7px) rotate(-3deg);box-shadow:var(--sh)}.pw div{font:600 13px var(--serif);line-height:1.2;color:var(--ink)}.pw div span{display:block;font-size:30px}
+.pw.open{border-color:var(--accent);cursor:default;transform:none;background:var(--bg)}
+.res{margin-top:22px;border-radius:var(--r);padding:20px 22px;background:linear-gradient(135deg,rgba(122,208,234,.28),rgba(254,201,193,.4));border:1px solid var(--line)}
+.res h2{font:600 clamp(26px,3.6vw,44px)/1.05 var(--serif);margin:4px 0 6px;letter-spacing:-.015em}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.facts b{font-weight:400;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 13px;font-size:14px}
+.mt{height:9px;background:var(--card);border-radius:9px;overflow:hidden;margin:6px 0 4px}.mt i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--accent));width:0;transition:width .8s}
+small{color:var(--mute)}
+canvas#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+footer{padding-bottom:40px;color:var(--ink);font-size:14px}
+</style></head><body>
+<div class="bg"><i style="--s:300px;--o:.4;--d:0s"></i><i style="--s:600px;--o:.3;--d:.3s"></i><i style="--s:900px;--o:.2;--d:.6s"></i><i style="--s:1200px;--o:.1;--d:.9s"></i><i style="--s:1500px;--o:.05;--d:1.2s"></i></div>
+<section class="hero"><div class="w"><div class="pan">
+<header><div class="logo">restaurant<b>.</b>selector</div></header>
+<h1>The Restaurant <span>Selector</span> <em>♞</em></h1>
+<div class="sub">♟ Chess club dinner edition</div>
+</div></div></section>
+<div class="w">
+<div class="bar"><span class="lbl">Mall</span><button class="pill on" data-m="all">All</button><button class="pill" data-m="Select Citywalk">Select Citywalk</button><button class="pill" data-m="DLF Avenue">DLF Avenue</button><button class="pill" data-m="MGF Metropolitan">MGF Metropolitan</button><button class="pill" data-m="Southern Park Mall">Southern Park Mall</button><span class="lbl" style="margin-left:10px">Tap any option to veto it or bring it back</span></div>
+<div class="lay">
+<div class="opts" id="opts"></div>
+<div class="arena">
+<div class="tabs"><button class="pill on" data-g="wheel">🎡 Wheel</button><button class="pill" data-g="ko">♜ Knockout</button><button class="pill" data-g="slot">🎰 Slots</button><button class="pill" data-g="pawn">♟ Pick a piece</button></div>
+<div class="g on" id="g-wheel"><p class="hint">Classic. Hit spin and let the board decide.</p><div class="wb"><div class="ptr"></div><canvas id="wc" width="900" height="900"></canvas><button class="hub" id="spin">SPIN</button></div></div>
+<div class="g" id="g-ko"><p class="hint">Chess club tournament: restaurants face off head to head until one is left. The group votes each match.</p><div id="kobox"></div><button class="big" id="kostart">Start tournament</button></div>
+<div class="g" id="g-slot"><p class="hint">Three reels, one decision: the middle reel wins.</p><div class="slots"><div class="reel" id="r0">?</div><div class="reel mid" id="r1">?</div><div class="reel" id="r2">?</div></div><button class="big" id="pull">Pull the lever</button></div>
+<div class="g" id="g-pawn"><p class="hint">Each piece hides a restaurant. Whoever is oldest at the club picks one.</p><div class="pawns" id="pawns"></div><button class="big" id="shuf">Shuffle the board</button></div>
+<div class="res" id="res"><small>RESULT</small><h2>Nothing decided yet</h2><small>Prices are approximate cost for two from EazyDiner, District and Swiggy Dineout listings, usually excluding taxes. Confirm before you go.</small></div>
+</div></div>
+
+</div>
+<canvas id="cf"></canvas>
+<script>
+const R=[
+{n:"Punjab Grill",m:"Select Citywalk",c:2150,r:4.4,cu:"North Indian · Mughlai",e:"🍗",col:"#fc8b79",d:"Listed ₹1800–2500 for two; check the bar menu."},
+{n:"Laidback Cafe",m:"DLF Avenue",c:1900,r:4.5,cu:"Pan-Asian · Café",e:"☕",col:"#7AD0EA",d:"No alcohol listed: mocktails, shakes, coffee."},
+{n:"Chili’s",m:"DLF Avenue",c:1500,r:4.4,cu:"Tex-Mex · American",e:"🌶️",col:"#ff7062",d:"Casual dining; check cocktail pricing."},
+{n:"The Big Chill",m:"DLF Avenue",c:1400,r:4.5,cu:"Italian · Casual eclectic",e:"🍕",col:"#00ACCD",d:"Café-style menu with shakes and coolers."},
+{n:"Saket Social",m:"DLF Avenue",c:1300,r:4.2,cu:"Biryani · Pizza · Korean",e:"🍻",col:"#fec9c1",d:"Bar-café and the cheapest ticket on the list."},
+{n:"Cafe Delhi Heights",m:"DLF Avenue",c:1500,r:4.3,cu:"Italian · North Indian",e:"🍝",col:"#006CA3",d:"Easy mid-range crowd pleaser."},
+{n:"Dhaba Estd 1986",m:"DLF Avenue",c:1800,r:4.0,cu:"Mughlai · Kebabs",e:"🥘",col:"#7a637f",d:"Retro dhaba vibe."},
+{n:"Mahabelly",m:"DLF Avenue",c:1500,r:4.6,cu:"Kerala · Seafood · Biryani",e:"🦐",col:"#5bbbe0",d:"South Indian and seafood, rated highly."},
+{n:"Flow Brew & Dine",m:"DLF Avenue",c:2500,r:4.6,cu:"Mexican · Continental",e:"🍹",col:"#fc8b79",d:"Brew-and-dine spot, the priciest here (₹1250 pp)."},
+{n:"Ping’s Cafe Orient",m:"DLF Avenue",c:1800,r:4.0,cu:"Chinese · Thai",e:"🥡",col:"#3cc0dd",d:"Pan-Asian comfort food."},
+{n:"China Bistro",m:"Select Citywalk",c:1800,r:4.6,cu:"Japanese · Korean",e:"🍜",col:"#ff8f80",d:"Top rated for East Asian."},
+{n:"Andrea’s Eatery",m:"Select Citywalk",c:2500,r:4.4,cu:"Asian · Italian",e:"🥂",col:"#1f7fb8",d:"Pricier sit-down (₹1250 pp)."},
+{n:"PAUL",m:"Select Citywalk",c:2000,r:4.2,cu:"French café · Bakery",e:"🥐",col:"#fec9c1",d:"Breads, pizzas, desserts and coffee."},
+{n:"Perch Wine & Coffee Bar",m:"DLF Avenue",c:1200,r:4.3,cu:"Café · European · Coffee",e:"🍷",col:"#7AD0EA",d:"Wine and coffee bar, easy on the wallet."},
+{n:"Havemore",m:"MGF Metropolitan",c:2000,r:4.9,cu:"North Indian · Mughlai · Biryani",e:"🍛",col:"#fc8b79",d:"Very highly rated; listed ₹1500–2500 for two depending on the source."},
+{n:"Effingut",m:"MGF Metropolitan",c:2500,r:4.4,cu:"Multicuisine · Asian · Continental",e:"🍸",col:"#00ACCD",d:"Hangout spot open till late; listed ₹2000–3000 for two."},
+{n:"Lighthouse 13",m:"MGF Metropolitan",c:2200,r:null,cu:"Casual eclectic",e:"🏮",col:"#fec9c1",d:"Open till midnight; only one rating listed so far."},
+{n:"Buzz",m:"MGF Metropolitan",c:1700,r:null,cu:"Nightlife spot",e:"🎶",col:"#1f7fb8",d:"Nightlife venue open till 1 AM; cuisine and ratings not listed."},
+{n:"Barbeque Nation",m:"Southern Park Mall",c:2000,r:4.3,cu:"North Indian · Chinese · Grills",e:"🍢",col:"#7a637f",d:"Live-grill buffet at Southern Park Mall, Saket, listed at about ₹2000 for two."}];
+const S={m:"all"},off=new Set();let cur=0,busy=false;
+const $=i=>document.getElementById(i),pool=()=>R.filter(r=>(S.m=="all"||r.m.includes(S.m))&&!off.has(r.n)),sh=a=>[...a].sort(()=>Math.random()-.5);
+const lum=h=>{const v=[1,3,5].map(i=>parseInt(h.substr(i,2),16));return(.299*v[0]+.587*v[1]+.114*v[2])/255};
+const st=r=>r.r?"★ "+r.r:"New";
+function opts(){$("opts").innerHTML=R.filter(r=>S.m=="all"||r.m.includes(S.m)).map(r=>`<div class="o ${off.has(r.n)?"off":""}" data-n="${r.n}" style="--c:${r.col}"><div class="ic">${r.e}</div><div><b>${r.n}</b><small>${r.m} · ${r.cu}</small></div><div class="p">₹${r.c}<br><small>${st(r)}</small></div></div>`).join("")}
+$("opts").onclick=e=>{const o=e.target.closest(".o");if(!o)return;const n=o.dataset.n;off.has(n)?off.delete(n):off.add(n);opts();draw();resetKo()};
+function win(r){opts();const el=[...document.querySelectorAll(".o")].find(o=>o.dataset.n==r.n);if(el){el.classList.add("win");el.scrollIntoView({block:"nearest",behavior:"smooth"})}
+ $("res").innerHTML=`<small>WE’RE EATING AT · ${r.m.toUpperCase()}</small><h2>${r.e} ${r.n}</h2><div>${r.cu}. ${r.d}</div><div class="facts"><b>≈ ₹${Math.round(r.c/2)} per person</b><b>${st(r)}</b><b>🍹 drink fund ≈ ₹${3000-r.c} for two</b></div><small>Share of a ₹3000 two-person budget</small><div class="mt"><i id="mt"></i></div><small>${Math.round(r.c/3000*100)}% before drinks and taxes</small>`;
+ requestAnimationFrame(()=>$("mt").style.width=Math.min(100,r.c/3000*100)+"%");boom()}
+const cv=$("wc"),x=cv.getContext("2d");
+function draw(){const L=pool(),n=L.length||1,S2=cv.width,c=S2/2;x.clearRect(0,0,S2,S2);x.save();x.translate(c,c);x.rotate(cur);
+ for(let i=0;i<n;i++){const a=i*2*Math.PI/n;x.beginPath();x.moveTo(0,0);x.arc(0,0,c-12,a,a+2*Math.PI/n);x.fillStyle=L[i]?L[i].col:"#999";x.fill();x.strokeStyle="#fff";x.lineWidth=4;x.stroke();
+ if(L[i]){x.save();x.rotate(a+Math.PI/n);x.textAlign="right";x.fillStyle=lum(L[i].col)>.55?"#003E6A":"#fff";x.font=`700 ${Math.max(20,40-n*1.3)}px Helvetica,Arial`;x.textBaseline="middle";x.fillText(L[i].e+" "+L[i].n.slice(0,17),c-48,0);x.restore()}}
+ x.restore();x.beginPath();x.arc(c,c,c-6,0,7);x.lineWidth=8;x.strokeStyle="#fff";x.stroke()}
+$("spin").onclick=()=>{const L=pool();if(busy||!L.length)return;busy=true;$("spin").disabled=true;const n=L.length,t0=performance.now(),s=cur,tot=Math.PI*2*(6+Math.random()*3)+Math.random()*6.28;
+ (function f(t){const p=Math.min(1,(t-t0)/4800);cur=s+tot*(1-Math.pow(1-p,4));draw();if(p<1)return requestAnimationFrame(f);busy=false;$("spin").disabled=false;
+ const a=((-Math.PI/2-cur)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);win(L[Math.floor(a/(2*Math.PI/n))])})(t0)};
+let q=[],w=[],qi=0;
+const rn=n=>n<=2?"Final":n<=4?"Semi-final":n<=8?"Quarter-final":"Round of 16";
+function resetKo(){$("kobox").innerHTML="";$("kostart").style.display="block"}
+function koShow(){if(qi>=q.length){q=w;w=[];qi=0}
+ if(q.length==1)return win(q[0]);
+ if(qi+1>=q.length){w.push(q[qi]);qi++;return koShow()}
+ const a=q[qi],b=q[qi+1],card=r=>`<button class="fc" data-n="${r.n}"><span>${r.e}</span><b>${r.n}</b><small>${r.cu}<br>₹${r.c} for two · ${st(r)}</small></button>`;
+ $("kobox").innerHTML=`<div class="rd">♜ ${rn(q.length)} · match ${qi/2+1} of ${Math.ceil(q.length/2)}</div><div class="vs">${card(a)}<div class="vsx">vs</div>${card(b)}</div>`;
+ document.querySelectorAll(".fc").forEach(f=>f.onclick=()=>{w.push(f.dataset.n==a.n?a:b);qi+=2;koShow()})}
+$("kostart").onclick=()=>{const L=sh(pool()).slice(0,16);if(L.length<2)return L.length&&win(L[0]);q=L;w=[];qi=0;$("kostart").style.display="none";koShow()};
+$("pull").onclick=()=>{const L=pool();if(busy||!L.length)return;busy=true;$("pull").disabled=true;let k=0;const stop=[1200,2000,2800],fin=[];
+ const iv=setInterval(()=>{k+=70;for(let i=0;i<3;i++)if(fin[i]==null){const r=L[Math.floor(Math.random()*L.length)];$("r"+i).innerHTML=`<div><span>${r.e}</span>${r.n}</div>`;if(k>=stop[i])fin[i]=r}
+  if(fin[2]){clearInterval(iv);busy=false;$("pull").disabled=false;win(fin[1])}},70)};
+const pcs=["♟","♞","♝","♜","♛"];let hid=[];
+function pawns(){hid=sh(pool()).slice(0,5);$("pawns").innerHTML=pcs.map((p,i)=>`<button class="pw" data-i="${i}" ${hid[i]?"":"disabled style='opacity:.2'"}>${p}</button>`).join("")}
+$("pawns").onclick=e=>{const b=e.target.closest(".pw");if(!b||b.classList.contains("open")||document.querySelector(".pw.open"))return;const r=hid[b.dataset.i];if(!r)return;b.classList.add("open");b.innerHTML=`<div><span>${r.e}</span>${r.n}</div>`;win(r)};
+$("shuf").onclick=pawns;
+const cf=$("cf"),cx=cf.getContext("2d"),CC=["#ff7062","#7AD0EA","#00ACCD","#fec9c1","#006CA3","#fc8b79"];let P=[];
+function boom(){cf.width=innerWidth;cf.height=innerHeight;P=Array.from({length:130},()=>({x:innerWidth/2,y:innerHeight*.45,vx:(Math.random()-.5)*16,vy:-Math.random()*14-2,s:5+Math.random()*7,c:CC[Math.floor(Math.random()*CC.length)],l:90}));(function g(){cx.clearRect(0,0,cf.width,cf.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.4;p.l--;cx.fillStyle=p.c;cx.fillRect(p.x,p.y,p.s,p.s*.6)});P=P.filter(p=>p.l>0);if(P.length)requestAnimationFrame(g)})()}
+document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{S.m=b.dataset.m;document.querySelectorAll("[data-m]").forEach(o=>o.classList.toggle("on",o==b));opts();draw();resetKo();pawns()});
+document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-g]").forEach(o=>o.classList.toggle("on",o==b));document.querySelectorAll(".g").forEach(g=>g.classList.toggle("on",g.id=="g-"+b.dataset.g))});
+opts();draw();pawns();
+</script></body></html>
