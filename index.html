@@ -363,6 +363,26 @@ img,canvas,svg{max-width:100%}
 @media (hover:none) and (pointer:coarse){
   .hw .selection-hint{pointer-events:none}
 }
+
+/* Hint is a fixed header; only the cards scroll */
+.optcol{display:flex;flex-direction:column;gap:6px;min-width:0}
+.hw{position:static;height:auto;margin:0;padding:0;flex:none;grid-column:auto}
+
+@media(min-width:901px){
+  .optcol{position:sticky;top:12px;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px)}
+  .optcol .opts{position:static;max-height:none;flex:1;min-height:0;overflow-y:auto;padding:6px 6px 10px 2px}
+}
+
+/* Tablets and phones: whole column flows with the page */
+@media(max-width:900px){
+  .optcol{position:static;max-height:none}
+}
+
+/* Phone landscape: list is not a scroll box here either */
+@media (orientation:landscape) and (max-height:520px){
+  .optcol{position:static;max-height:none}
+  .optcol .opts{max-height:none;overflow:visible;padding:0}
+}
   
 </style>
 
@@ -407,7 +427,10 @@ img,canvas,svg{max-width:100%}
 <div class="w">
 <div class="bar"><span class="lbl">Mall</span><button class="pill on" data-m="all">All</button><button class="pill" data-m="Select Citywalk">Select Citywalk</button><button class="pill" data-m="DLF Avenue">DLF Avenue</button><button class="pill" data-m="MGF Metropolitan">MGF Metropolitan</button><button class="pill" data-m="Southern Park Mall">Southern Park Mall</button></div>
 <div class="lay">
-<div class="opts" id="opts"></div>
+<div class="optcol">
+ <div class="hw"><p class="selection-hint"><span class="hi">👆</span><span>Tap a restaurant to <b>remove</b> it from the selection. Tap it again to <b>bring it back</b>.</span></p></div>
+ <div class="opts" id="opts"></div>
+</div>
 <div class="arena">
 <div class="tabhead"><span class="lbl">Choose a selection method</span><small>Each game below picks a restaurant on its own. Use just one.</small></div>
 <div class="tabs"><button class="pill on" data-g="wheel">🎡 Wheel</button><button class="pill" data-g="ko">♜ Knockout</button><button class="pill" data-g="slot">🎰 Slots</button><button class="pill" data-g="pawn">♟ Pick a piece</button></div>
@@ -462,7 +485,8 @@ const S={m:"all"},off=new Set();let cur=0,busy=false;
 const $=i=>document.getElementById(i),pool=()=>R.filter(r=>(S.m=="all"||r.m.includes(S.m))&&!off.has(r.n)),sh=a=>[...a].sort(()=>Math.random()-.5);
 const lum=h=>{const v=[1,3,5].map(i=>parseInt(h.substr(i,2),16));return(.299*v[0]+.587*v[1]+.114*v[2])/255};
 const st=r=>r.r?"★ "+r.r:"New";
-function opts(){$("opts").innerHTML=`<div class="hw"><p class="selection-hint"><span class="hi">👆</span><span>Tap a restaurant to <b>remove</b> it from the selection. Tap it again to <b>bring it back</b>.</span></p></div>`+
+function opts(){$("opts").innerHTML=
+ R.filter(r=>S.m=="all"||r.m.includes(S.m)).map(r=>
  R.filter(r=>S.m=="all"||r.m.includes(S.m)).map(r=>
   `<div class="o${off.has(r.n)?" off":""}" data-n="${r.n}" style="--c:${r.col}">
     <div class="ic">${r.e}</div>
