@@ -44,6 +44,7 @@ h1 em{font-style:normal;display:inline-block;animation:wob 3s ease-in-out infini
 .g{display:none;min-height:340px}.g.on{display:block;animation:fi .4s}
 @keyframes fi{from{opacity:0;transform:translateY(8px)}}
 .hint{color:var(--mute);font-size:14px;margin:0 0 12px}
+.selection-hint{margin:0 0 12px;color:var(--mute);font-size:13.5px;line-height:1.4;background:rgba(122,208,234,.18);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .wb{position:relative;width:100%;max-width:440px;aspect-ratio:1;margin:auto}
 canvas#wc{width:100%;height:100%;display:block;filter:drop-shadow(0 12px 18px rgba(0,62,106,.2))}
 .ptr{position:absolute;top:-6px;left:50%;transform:translateX(-50%);border:13px solid transparent;border-top:28px solid var(--accent);z-index:2}
@@ -301,18 +302,47 @@ img,canvas,svg{max-width:100%}
 }
 </style>
 
+<style>
+.logo{font-size:22px;letter-spacing:.005em}
+.subrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.info{display:inline-flex;align-items:center;gap:8px;min-height:38px;border:1.5px solid var(--ink);background:rgba(255,255,255,.75);color:var(--ink);border-radius:99px;padding:6px 16px 6px 8px;font:700 13px "DM Sans","Helvetica Neue",Arial,sans-serif;cursor:pointer;transition:.25s}
+.info i{font:italic 600 14px var(--serif);width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;transition:.25s}
+.info:hover{background:var(--ink);color:#fff}.info:hover i{background:#fff;color:var(--ink)}
+.mo{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,62,106,.45);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.mo.on{display:flex;animation:fi .25s}
+.mc{position:relative;background:var(--card);border-top:6px solid var(--accent);border-radius:22px;max-width:460px;width:100%;max-height:85vh;overflow:auto;padding:24px 24px 22px;box-shadow:0 24px 60px rgba(0,62,106,.35)}
+.mc h3{font:600 26px var(--serif);margin:0 0 12px;padding-right:36px}
+.mc ol{margin:0 0 18px;padding-left:20px}.mc li{margin-bottom:9px;line-height:1.45}
+.mx{position:absolute;top:10px;right:12px;width:34px;height:34px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);font:400 22px/1 sans-serif;cursor:pointer}
+.res{position:relative;overflow:hidden;scroll-margin:20px;transition:border-color .4s}
+.res.won{border-color:var(--accent)}
+.res.hl{animation:resPop 1.2s .2s cubic-bezier(.2,.8,.2,1) backwards}
+.res.hl::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.75) 50%,transparent 70%);transform:translateX(-100%);animation:shine 1s .35s ease-out forwards}
+@keyframes resPop{0%{transform:scale(.95);box-shadow:0 0 0 0 rgba(255,112,98,.6)}35%{transform:scale(1.03);box-shadow:0 0 0 10px rgba(255,112,98,.25),0 18px 40px rgba(255,112,98,.35)}100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,112,98,0)}}
+@keyframes shine{to{transform:translateX(100%)}}
+@media(max-width:600px){.logo{font-size:18px}.info{min-height:36px;font-size:12.5px;padding-right:13px}}
+@media(prefers-reduced-motion:reduce){.res.hl,.res.hl::after{animation:none !important}}
+.tabhead{display:flex;flex-direction:column;gap:2px;margin:4px 0 2px}
+.tabhead small{font-size:13px}
+.tabs .pill{font-size:16.5px;padding:10px 20px}
+.mc ul{margin:6px 0 2px;padding-left:18px}.mc ul li{margin-bottom:6px}
+@media(max-width:600px){.tabs .pill{font-size:16px;padding:10px 16px}}
+@media(max-width:480px){.tabs .pill{font-size:15.5px;padding:10px 15px}}
+@media(max-width:340px){.tabs .pill{font-size:14.5px}}
+</style>
 </head><body>
 <div class="bg"><i style="--s:300px;--o:.4;--d:0s"></i><i style="--s:600px;--o:.3;--d:.3s"></i><i style="--s:900px;--o:.2;--d:.6s"></i><i style="--s:1200px;--o:.1;--d:.9s"></i><i style="--s:1500px;--o:.05;--d:1.2s"></i></div>
 <section class="hero"><div class="w"><div class="pan">
-<header><div class="logo">restaurant<b>.</b>selector</div></header>
+<header><div class="logo"><b>#</b>ChessClubPlans</div></header>
 <h1>The Restaurant <span>Selector</span> <em>♞</em></h1>
-<div class="sub">♟ Chess club dinner edition</div>
+<div class="subrow"><div class="sub">♟ Chess club dinner edition</div><button class="info" id="info" type="button" aria-haspopup="dialog" aria-controls="mo"><i>i</i>How to use</button></div>
 </div></div></section>
 <div class="w">
-<div class="bar"><span class="lbl">Mall</span><button class="pill on" data-m="all">All</button><button class="pill" data-m="Select Citywalk">Select Citywalk</button><button class="pill" data-m="DLF Avenue">DLF Avenue</button><button class="pill" data-m="MGF Metropolitan">MGF Metropolitan</button><button class="pill" data-m="Southern Park Mall">Southern Park Mall</button><span class="lbl" style="margin-left:10px">Tap any option to veto it or bring it back</span></div>
+<div class="bar"><span class="lbl">Mall</span><button class="pill on" data-m="all">All</button><button class="pill" data-m="Select Citywalk">Select Citywalk</button><button class="pill" data-m="DLF Avenue">DLF Avenue</button><button class="pill" data-m="MGF Metropolitan">MGF Metropolitan</button><button class="pill" data-m="Southern Park Mall">Southern Park Mall</button></div>
 <div class="lay">
 <div class="opts" id="opts"></div>
 <div class="arena">
+<div class="tabhead"><span class="lbl">Choose a selection method</span><small>Each game below picks a restaurant on its own. Use just one.</small></div>
 <div class="tabs"><button class="pill on" data-g="wheel">🎡 Wheel</button><button class="pill" data-g="ko">♜ Knockout</button><button class="pill" data-g="slot">🎰 Slots</button><button class="pill" data-g="pawn">♟ Pick a piece</button></div>
 <div class="g on" id="g-wheel"><p class="hint">Classic. Hit spin and let the board decide.</p><div class="wb"><div class="ptr"></div><canvas id="wc" width="900" height="900"></canvas><button class="hub" id="spin">SPIN</button></div></div>
 <div class="g" id="g-ko"><p class="hint">Chess club tournament: restaurants face off head to head until one is left. The group votes each match.</p><div id="kobox"></div><button class="big" id="kostart">Start tournament</button></div>
@@ -322,6 +352,23 @@ img,canvas,svg{max-width:100%}
 </div></div>
 
 </div>
+<div class="mo" id="mo" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="mc">
+<button class="mx" id="mx" type="button" aria-label="Close instructions">×</button>
+<h3 id="mt">How to use</h3>
+<ol>
+<li>Use the <b>Mall</b> buttons to narrow the list, or leave it on All.</li>
+<li>Tap a restaurant in the list to remove it from the selection. Tap it again to bring it back.</li>
+<li>Pick a selection method from the game buttons. Each one works on its own.</li>
+<li>How each game works:
+<ul>
+<li><b>🎡 Wheel:</b> hit SPIN and wait for the pointer to stop.</li>
+<li><b>♜ Knockout:</b> press Start tournament. In each match, tap the restaurant you prefer. Winners advance until one is left.</li>
+<li><b>🎰 Slots:</b> pull the lever. The middle reel is the winner.</li>
+<li><b>♟ Pick a piece:</b> tap a piece to reveal the restaurant hiding under it. Use Shuffle the board to start over.</li>
+</ul></li>
+</ol>
+<button class="big" id="mok" type="button" style="margin:0">Got it</button>
+</div></div>
 <canvas id="cf"></canvas>
 <script>
 const R=[
@@ -350,8 +397,10 @@ const lum=h=>{const v=[1,3,5].map(i=>parseInt(h.substr(i,2),16));return(.299*v[0
 const st=r=>r.r?"★ "+r.r:"New";
 function opts(){$("opts").innerHTML=R.filter(r=>S.m=="all"||r.m.includes(S.m)).map(r=>`<div class="o ${off.has(r.n)?"off":""}" data-n="${r.n}" style="--c:${r.col}"><div class="ic">${r.e}</div><div><b>${r.n}</b><small>${r.m} · ${r.cu}</small></div><div class="p">₹${r.c}<br><small>${st(r)}</small></div></div>`).join("")}
 $("opts").onclick=e=>{const o=e.target.closest(".o");if(!o)return;const n=o.dataset.n;off.has(n)?off.delete(n):off.add(n);opts();draw();resetKo()};
-function win(r){opts();const el=[...document.querySelectorAll(".o")].find(o=>o.dataset.n==r.n);if(el){el.classList.add("win");el.scrollIntoView({block:"nearest",behavior:"smooth"})}
+function win(r){opts();const el=[...document.querySelectorAll(".o")].find(o=>o.dataset.n==r.n);if(el)el.classList.add("win");
  $("res").innerHTML=`<small>WE’RE EATING AT · ${r.m.toUpperCase()}</small><h2>${r.e} ${r.n}</h2><div>${r.cu}. ${r.d}</div><div class="facts"><b>≈ ₹${Math.round(r.c/2)} per person</b><b>${st(r)}</b><b>🍹 Drinks ≈ ₹${Math.max(0,1500-Math.round(r.c/2))} per person</b></div>`;
+ const rs=$("res");rs.classList.add("won");rs.classList.remove("hl");void rs.offsetWidth;rs.classList.add("hl");
+ rs.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"center"});
  boom()}
 const cv=$("wc"),x=cv.getContext("2d");
 function draw(){const L=pool(),n=L.length||1,S2=cv.width,c=S2/2;x.clearRect(0,0,S2,S2);x.save();x.translate(c,c);x.rotate(cur);
@@ -382,5 +431,10 @@ const cf=$("cf"),cx=cf.getContext("2d"),CC=["#ff7062","#7AD0EA","#00ACCD","#fec9
 function boom(){cf.width=innerWidth;cf.height=innerHeight;P=Array.from({length:130},()=>({x:innerWidth/2,y:innerHeight*.45,vx:(Math.random()-.5)*16,vy:-Math.random()*14-2,s:5+Math.random()*7,c:CC[Math.floor(Math.random()*CC.length)],l:90}));(function g(){cx.clearRect(0,0,cf.width,cf.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.4;p.l--;cx.fillStyle=p.c;cx.fillRect(p.x,p.y,p.s,p.s*.6)});P=P.filter(p=>p.l>0);if(P.length)requestAnimationFrame(g)})()}
 document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{S.m=b.dataset.m;document.querySelectorAll("[data-m]").forEach(o=>o.classList.toggle("on",o==b));opts();draw();resetKo();pawns()});
 document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-g]").forEach(o=>o.classList.toggle("on",o==b));document.querySelectorAll(".g").forEach(g=>g.classList.toggle("on",g.id=="g-"+b.dataset.g))});
+const mo=$("mo"),ib=$("info");
+function openI(){mo.classList.add("on");$("mok").focus()}
+function closeI(){mo.classList.remove("on");ib.focus()}
+ib.onclick=openI;$("mx").onclick=closeI;$("mok").onclick=closeI;mo.onclick=e=>{if(e.target==mo)closeI()};
+document.addEventListener("keydown",e=>{if(e.key=="Escape"&&mo.classList.contains("on"))closeI()});
 opts();draw();pawns();
 </script></body></html>
