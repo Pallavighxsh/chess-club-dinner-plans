@@ -398,7 +398,19 @@ const S={m:"all"},off=new Set();let cur=0,busy=false;
 const $=i=>document.getElementById(i),pool=()=>R.filter(r=>(S.m=="all"||r.m.includes(S.m))&&!off.has(r.n)),sh=a=>[...a].sort(()=>Math.random()-.5);
 const lum=h=>{const v=[1,3,5].map(i=>parseInt(h.substr(i,2),16));return(.299*v[0]+.587*v[1]+.114*v[2])/255};
 const st=r=>r.r?"★ "+r.r:"New";
-function opts(){$("opts").innerHTML=`<div class="hw"><p class="selection-hint">Tap a restaurant in the list to remove it from the selection. Tap it again to bring it back.</p></div>`+R.filter(
+function opts(){$("opts").innerHTML=`<div class="hw"><p class="selection-hint">Tap a restaurant in the list to remove it from the selection. Tap it again to bring it back.</p></div>`+
+ R.filter(r=>S.m=="all"||r.m.includes(S.m)).map(r=>
+  `<div class="o${off.has(r.n)?" off":""}" data-n="${r.n}" style="--c:${r.col}">
+    <div class="ic">${r.e}</div>
+    <div><b>${r.n}</b><small>${r.cu}<br>${r.m}</small></div>
+    <div class="p">₹${Math.round(r.c/2)} pp<br><small>${st(r)}</small></div>
+  </div>`).join("");
+ document.querySelectorAll(".o").forEach(o=>o.onclick=()=>{
+  const n=o.dataset.n;
+  off.has(n)?off.delete(n):off.add(n);
+  opts();draw();resetKo();pawns();
+ });
+}
 function win(r){opts();const el=[...document.querySelectorAll(".o")].find(o=>o.dataset.n==r.n);if(el)el.classList.add("win");
  $("res").innerHTML=`<small>WE’RE EATING AT · ${r.m.toUpperCase()}</small><h2>${r.e} ${r.n}</h2><div>${r.cu}. ${r.d}</div><div class="facts"><b>≈ ₹${Math.round(r.c/2)} per person</b><b>${st(r)}</b><b>🍹 Drinks ≈ ₹${Math.max(0,1500-Math.round(r.c/2))} per person</b></div>`;
  const rs=$("res");rs.classList.add("won");rs.classList.remove("hl");void rs.offsetWidth;rs.classList.add("hl");
